@@ -1,0 +1,110 @@
+
+
+
+
+<script>
+    const orderTableBody = document.querySelector("#orderTable tbody");
+    const totalAmountDisplay = document.getElementById("totalAmount");
+    let orderList = [];
+
+    document.querySelectorAll(".order-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = btn.getAttribute("data-item");
+        const price = parseInt(btn.getAttribute("data-price"));
+
+        const existing = orderList.find(order => order.item === item);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          orderList.push({ item, qty: 1, price });
+        }
+        updateOrderTable();
+      });
+    });
+
+    function updateOrderTable() {
+      orderTableBody.innerHTML = "";
+      let total = 0;
+
+      orderList.forEach(order => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${order.item}</td>
+          <td>${order.qty}</td>
+          <td>₹${order.price * order.qty}</td>
+        `;
+        orderTableBody.appendChild(row);
+        total += order.price * order.qty;
+      });
+
+      totalAmountDisplay.textContent = total;
+    }
+
+    function sendToKitchen() {
+      const tableNo = document.getElementById("tableNumber").value;
+      if (!tableNo || orderList.length === 0) {
+        alert("Please enter a table number and add items to the order.");
+        return;
+      }
+
+      const orderDetails = orderList.map(order => `${order.qty} x ${order.item}`).join(", ");
+      const total = totalAmountDisplay.textContent;
+
+      alert(`📦 Order sent to kitchen!\nTable No: ${tableNo}\nItems: ${orderDetails}\nTotal: ₹${total}`);
+
+      // Clear order//
+      orderList = [];
+      updateOrderTable();
+      document.getElementById("tableNumber").value = "";
+    }
+  </script>
+
+<script>
+function sendToKitchen() {
+  const tableNo = document.getElementById("tableNumber").value;
+  if (!tableNo || orderList.length === 0) {
+    alert("Please enter a table number and add items to the order.");
+    return;
+  }
+
+  const orderData = {
+    tableNumber: tableNo,
+    orders: orderList,
+    total: totalAmountDisplay.textContent
+  };
+
+  // Save to localStorage
+  localStorage.setItem("orderData", JSON.stringify(orderData));
+
+  // Redirect to next page
+  window.location.href = "kitchen.html";
+}
+</script>
+<!--order section-->
+
+    <!-- Order Entry Panel -->
+<section class="order-section" id="order">
+    <div class="order-panel">
+      <h3>Manual Order Entry</h3>
+      <label>Table No: <input type="number" id="tableNumber" placeholder="Enter table no" /></label>
+
+      <table id="orderTable">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Orders will appear here -->
+        </tbody>
+      </table>
+
+      <div class="total">Total: ₹<span id="totalAmount">0</span></div>
+
+      <button class="send-btn" onclick="sendToKitchen()">Send Order to Kitchen</button>
+    </div>
+  </div>
+
+</section>
